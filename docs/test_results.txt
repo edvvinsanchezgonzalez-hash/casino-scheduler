@@ -1,29 +1,21 @@
-============================= test session starts ==============================
-platform linux -- Python 3.12.14, pytest-8.4.2, pluggy-1.6.0 -- /workspace/scratch/69e1f86dc873/implementation_env/bin/python
-cachedir: .pytest_cache
-rootdir: /workspace/scratch/69e1f86dc873/implementation/casino_scheduler
-configfile: pytest.ini
-collecting ... collected 20 items
+Casino Scheduler MVP verification
+Environment: Linux, Python 3.12, Flask 3.1.2, pytest 8.4.2
+Executed during preparation, October 24, 2026 UTC.
+Command: python -m pytest -q
+Result: 54 passed in 11.41s
 
-implementation/casino_scheduler/tests/test_app.py::test_protected_pages_require_login PASSED [  5%]
-implementation/casino_scheduler/tests/test_app.py::test_invalid_login_and_valid_login PASSED [ 10%]
-implementation/casino_scheduler/tests/test_app.py::test_csrf_rejects_changes PASSED [ 15%]
-implementation/casino_scheduler/tests/test_app.py::test_logout_invalidates_stolen_old_cookie PASSED [ 20%]
-implementation/casino_scheduler/tests/test_app.py::test_idle_timeout PASSED [ 25%]
-implementation/casino_scheduler/tests/test_app.py::test_password_is_argon2_hash PASSED [ 30%]
-implementation/casino_scheduler/tests/test_app.py::test_dealer_add_edit_duplicate_and_normalization PASSED [ 35%]
-implementation/casino_scheduler/tests/test_app.py::test_missing_fields_and_bad_status PASSED [ 40%]
-implementation/casino_scheduler/tests/test_app.py::test_display_escapes_scripts_and_sql_stays_text PASSED [ 45%]
-implementation/casino_scheduler/tests/test_app.py::test_table_add_edit_and_validation PASSED [ 50%]
-implementation/casino_scheduler/tests/test_app.py::test_qualifications_add_duplicate_remove PASSED [ 55%]
-implementation/casino_scheduler/tests/test_app.py::test_shift_overlap_rejected_back_to_back_allowed PASSED [ 60%]
-implementation/casino_scheduler/tests/test_app.py::test_overnight_shift PASSED [ 65%]
-implementation/casino_scheduler/tests/test_app.py::test_invalid_dates_and_reversed_interval PASSED [ 70%]
-implementation/casino_scheduler/tests/test_app.py::test_dst_transition_rejected PASSED [ 75%]
-implementation/casino_scheduler/tests/test_app.py::test_inactive_dealer_cannot_get_shift PASSED [ 80%]
-implementation/casino_scheduler/tests/test_app.py::test_deactivate_blocked_until_future_shift_removed PASSED [ 85%]
-implementation/casino_scheduler/tests/test_app.py::test_saved_data_survives_new_application PASSED [ 90%]
-implementation/casino_scheduler/tests/test_app.py::test_simultaneous_overlapping_shifts_save_at_most_one PASSED [ 95%]
-implementation/casino_scheduler/tests/test_app.py::test_no_public_database_download PASSED [100%]
+20 existing integration tests plus 34 new MVP/migration cases.
+Coverage includes:
+- Login, logout, idle expiry, CSRF, escaping and password hashing.
+- Records, duplicate IDs, qualifications and shifts.
+- Assignments: qualifications, open tables, inside-shift intervals, dealer/table conflicts.
+- Break conflict rules, manual relief and back-to-back intervals.
+- Editing/deleting with dependency guards and rollback after invalid changes.
+- Date/table/dealer filters, overnight records and coverage gaps.
+- Concurrent conflicting assignment requests, persistence and audit events.
+- Additive migration preserves original records and can run twice.
 
-============================== 20 passed in 3.15s ==============================
+The new suite was executed by Codex in Linux. Edwin's earlier 20-test Windows result
+was reported in the prior project work. No new Windows run is claimed here.
+Full workload performance, keyboard accessibility, Windows Chrome/Edge and print-output
+acceptance remain pending. Automated Flask tests do not prove browser layout or usability.

@@ -8,6 +8,7 @@ def get_db():
     if 'db' not in g:
         g.db = sqlite3.connect(current_app.config['DATABASE'], timeout=1)
         g.db.row_factory = sqlite3.Row
+        g.db.create_function('current_actor', 0, lambda: str(g.user['id']) if getattr(g, 'user', None) else 'setup')
         g.db.execute('PRAGMA foreign_keys = ON')
     return g.db
 

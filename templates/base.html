@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title|default('Casino Scheduler') }}</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head>
-<body><header><div class="bar"><a class="brand" href="{{ url_for('home') }}">Casino Scheduler</a><span class="badge">Initial prototype · Fictional data only</span></div>
-{% if g.user %}<nav aria-label="Main navigation"><a href="/">Overview</a><a href="/dealers">Dealers</a><a href="/tables">Tables</a><a href="/qualifications">Qualifications</a><a href="/shifts">Shifts</a><form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ g.csrf }}"><button class="secondary">Log out</button></form></nav>{% endif %}</header>
+<body><header><div class="bar"><a class="brand" href="{{ url_for('home') }}">Casino Scheduler</a><span class="badge">MVP prototype · Fictional data only</span></div>
+{% if g.user %}<nav aria-label="Main navigation"><a href="/">Overview</a><a href="/dealers">Dealers</a><a href="/tables">Tables</a><a href="/qualifications">Qualifications</a><a href="/shifts">Shifts</a><a href="/assignments">Assignments</a><a href="/breaks">Breaks</a><a href="/schedule">Daily schedule</a><a href="/activity">Activity</a><form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ g.csrf }}"><button class="secondary">Log out</button></form></nav>{% endif %}</header>
 <main>{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}{% block content %}{% endblock %}</main>
 <footer>ITEC 495 · Local demonstration · Times use America/Chicago</footer></body></html>

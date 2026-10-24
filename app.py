@@ -194,6 +194,7 @@ def create_app(test_config=None):
         error, edit = None, None
         if request.method == 'POST':
             try:
+                db.execute('BEGIN IMMEDIATE')
                 code = validate_code(request.form.get('code',''))
                 game = request.form.get('game_id','')
                 status = request.form.get('status','')
@@ -204,6 +205,10 @@ def create_app(test_config=None):
                     old = db.execute('SELECT * FROM gaming_tables WHERE id=?',(record_id,)).fetchone()
                     if not old or old['code'] != code:
                         raise ValueError('Table not found or ID changed. Reload the page.')
+                    if (str(old['game_id']) != game or status == 'closed') and db.execute(
+                        'SELECT 1 FROM assignments WHERE table_id=? AND end_at>?',
+                        (record_id, datetime.now(ZoneInfo('America/Chicago')).strftime('%Y-%m-%dT%H:%M'))).fetchone():
+                        raise ValueError('Remove ongoing or future assignments before closing or changing this table.')
                     db.execute('UPDATE gaming_tables SET game_id=?,status=? WHERE id=?',(game,status,record_id))
                 else:
                     db.execute('INSERT INTO gaming_tables(code,game_id,status) VALUES (?,?,?)',(code,game,status))
@@ -228,11 +233,15 @@ def create_app(test_config=None):
             dealer, game = request.form.get('dealer_id',''), request.form.get('game_id','')
             action=request.form.get('action','')
             try:
+                db.execute('BEGIN IMMEDIATE')
                 if not db.execute('SELECT 1 FROM dealers WHERE id=?',(dealer,)).fetchone() or not db.execute('SELECT 1 FROM games WHERE id=?',(game,)).fetchone():
                     raise ValueError('Select an existing dealer and game.')
                 if action == 'add':
                     db.execute('INSERT INTO qualifications VALUES (?,?)',(dealer,game))
                 elif action == 'remove':
+                    if db.execute('SELECT 1 FROM assignments a JOIN gaming_tables t ON t.id=a.table_id WHERE a.dealer_id=? AND t.game_id=? AND a.end_at>?',
+                        (dealer,game,datetime.now(ZoneInfo('America/Chicago')).strftime('%Y-%m-%dT%H:%M'))).fetchone():
+                        raise ValueError('Remove ongoing or future assignments using this qualification first.')
                     db.execute('DELETE FROM qualifications WHERE dealer_id=? AND game_id=?',(dealer,game))
                 else:
                     raise ValueError('Select Add or Remove.')
@@ -244,34 +253,8 @@ def create_app(test_config=None):
         rows=db.execute('SELECT q.*,d.name,d.code,g.name AS game FROM qualifications q JOIN dealers d ON d.id=q.dealer_id JOIN games g ON g.id=q.game_id ORDER BY d.code,g.name')
         return render_template('qualifications.html',rows=rows,dealers=db.execute('SELECT * FROM dealers ORDER BY code'),games=db.execute('SELECT * FROM games'),error=error), (400 if error else 200)
 
-    @app.route('/shifts',methods=['GET','POST'])
-    def shifts():
-        db=get_db()
-        error=None
-        if request.method == 'POST':
-            try:
-                db.execute('BEGIN IMMEDIATE')
-                if request.form.get('action') == 'delete':
-                    if not db.execute('SELECT 1 FROM shifts WHERE id=?',(request.form.get('id',''),)).fetchone():
-                        raise ValueError('Shift not found.')
-                    db.execute('DELETE FROM shifts WHERE id=?',(request.form['id'],))
-                else:
-                    dealer=request.form.get('dealer_id','')
-                    if not db.execute('SELECT 1 FROM dealers WHERE id=? AND active=1',(dealer,)).fetchone():
-                        raise ValueError('Choose an active dealer.')
-                    start,end=parse_interval(request.form.get('start_at',''),request.form.get('end_at',''))
-                    conflict=db.execute('SELECT 1 FROM shifts WHERE dealer_id=? AND start_at < ? AND end_at > ?',
-                                        (dealer,end,start)).fetchone()
-                    if conflict:
-                        raise ValueError('This dealer already has a shift during that time.')
-                    db.execute('INSERT INTO shifts(dealer_id,start_at,end_at) VALUES (?,?,?)',(dealer,start,end))
-                db.commit()
-                return redirect(url_for('shifts'))
-            except (ValueError,sqlite3.IntegrityError) as exc:
-                db.rollback()
-                error=str(exc) if isinstance(exc,ValueError) else 'Invalid shift. Please check the fields.'
-        rows=db.execute('SELECT s.*,d.name,d.code FROM shifts s JOIN dealers d ON d.id=s.dealer_id ORDER BY start_at,d.code')
-        return render_template('shifts.html',rows=rows,dealers=db.execute('SELECT * FROM dealers WHERE active=1 ORDER BY code'),error=error), (400 if error else 200)
+    from scheduling import register_scheduling
+    register_scheduling(app)
     return app
 
 
